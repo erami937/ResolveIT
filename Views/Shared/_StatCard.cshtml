@@ -1,0 +1,15 @@
+@model HelpDesk.ViewModels.Shared.StatCardViewModel
+
+<div class="resolveit-stat-card resolveit-stat-card-@Model.Color">
+    <div class="resolveit-stat-icon">
+        <partial name="_Icon" model="Model.Icon" />
+    </div>
+    <div>
+        <div class="resolveit-stat-label">@Model.Title</div>
+        <div class="resolveit-stat-value">@Model.Value</div>
+        @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+        {
+            <div class="resolveit-stat-subtitle">@Model.Subtitle</div>
+        }
+    </div>
+</div>

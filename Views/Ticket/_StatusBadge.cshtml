@@ -1,0 +1,16 @@
+@using HelpDesk.Models
+@model TicketStatus
+
+@{
+    var cssClass = Model switch
+    {
+        TicketStatus.Open => "resolveit-badge-open",
+        TicketStatus.Pending => "resolveit-badge-pending",
+        TicketStatus.InProgress => "resolveit-badge-inprogress",
+        TicketStatus.Resolved => "resolveit-badge-resolved",
+        TicketStatus.Closed => "resolveit-badge-closed",
+        _ => "resolveit-badge-closed"
+    };
+}
+
+<span class="resolveit-badge @cssClass">@Model</span>

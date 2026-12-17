@@ -1,0 +1,102 @@
+@model HelpDesk.ViewModels.Account.RegisterViewModel
+
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Create account";
+}
+
+<div class="resolveit-auth-heading">
+    <p class="resolveit-auth-eyebrow">Join ResolveIT</p>
+    <h1 class="resolveit-auth-title">Create your employee account</h1>
+    <p class="resolveit-auth-subtitle">
+        Submit support requests and track every resolution from one place.
+    </p>
+</div>
+
+<form asp-controller="Account" asp-action="Register" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="row">
+        <div class="col-sm-6">
+            <div class="resolveit-auth-field">
+                <label asp-for="FirstName" class="form-label"></label>
+                <input asp-for="FirstName"
+                       class="form-control"
+                       autocomplete="given-name"
+                       placeholder="First name" />
+                <span asp-validation-for="FirstName" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="resolveit-auth-field">
+                <label asp-for="LastName" class="form-label"></label>
+                <input asp-for="LastName"
+                       class="form-control"
+                       autocomplete="family-name"
+                       placeholder="Last name" />
+                <span asp-validation-for="LastName" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="resolveit-auth-field">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email"
+               class="form-control"
+               autocomplete="email"
+               placeholder="you@example.com" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="resolveit-auth-field">
+        <label asp-for="Password" class="form-label"></label>
+        <div class="resolveit-password-wrap">
+            <input asp-for="Password"
+                   id="RegisterPassword"
+                   class="form-control"
+                   autocomplete="new-password"
+                   placeholder="Create a strong password" />
+            <button type="button"
+                    class="resolveit-password-toggle"
+                    data-password-toggle="RegisterPassword"
+                    aria-label="Show password">
+                Show
+            </button>
+        </div>
+        <span asp-validation-for="Password" class="text-danger"></span>
+        <div class="form-text">
+            Use at least 8 characters with uppercase, lowercase, and a digit.
+        </div>
+    </div>
+
+    <div class="resolveit-auth-field">
+        <label asp-for="ConfirmPassword" class="form-label"></label>
+        <div class="resolveit-password-wrap">
+            <input asp-for="ConfirmPassword"
+                   id="ConfirmPassword"
+                   class="form-control"
+                   autocomplete="new-password"
+                   placeholder="Repeat your password" />
+            <button type="button"
+                    class="resolveit-password-toggle"
+                    data-password-toggle="ConfirmPassword"
+                    aria-label="Show password">
+                Show
+            </button>
+        </div>
+        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="resolveit-btn resolveit-btn-primary resolveit-auth-submit">
+        Create account
+    </button>
+</form>
+
+<p class="resolveit-auth-footer">
+    Already have an account?
+    <a asp-controller="Account" asp-action="Login">Sign in</a>
+</p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

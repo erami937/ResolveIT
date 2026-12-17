@@ -8,6 +8,13 @@ public class TicketConfiguration : IEntityTypeConfiguration<Ticket>
 {
     public void Configure(EntityTypeBuilder<Ticket> builder)
     {
+        builder.Property(ticket => ticket.ReferenceNumber)
+            .HasMaxLength(32)
+            .IsRequired();
+
+        builder.HasIndex(ticket => ticket.ReferenceNumber)
+            .IsUnique();
+
         builder.Property(ticket => ticket.Title)
             .HasMaxLength(200)
             .IsRequired();

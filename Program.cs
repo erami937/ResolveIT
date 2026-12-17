@@ -1,6 +1,8 @@
 
+using System.Security.Claims;
 using HelpDesk.Data;
 using HelpDesk.Models;
+using HelpDesk.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -35,14 +37,83 @@ builder.Services
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
+builder.Services.AddScoped<RoleAssignmentService>();
+builder.Services.AddScoped<TicketAuthorizationService>();
+builder.Services.AddScoped<NotificationService>();
+builder.Services.AddSingleton<AttachmentValidator>();
+builder.Services.AddScoped<AttachmentStorageService>();
+
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.Zero;
+});
+
 // Cookies
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/AccessDenied";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest
+        : CookieSecurePolicy.Always;
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        await SecurityStampValidator.ValidatePrincipalAsync(context);
+
+        if (context.Principal?.Identity?.IsAuthenticated != true)
+        {
+            return;
+        }
+
+        var userManager = context.HttpContext.RequestServices
+            .GetRequiredService<UserManager<ApplicationUser>>();
+        var signInManager = context.HttpContext.RequestServices
+            .GetRequiredService<SignInManager<ApplicationUser>>();
+        var userId = context.Principal.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            context.RejectPrincipal();
+            await signInManager.SignOutAsync();
+            return;
+        }
+
+        var user = await userManager.FindByIdAsync(userId);
+        if (user is null || !user.IsActive)
+        {
+            context.RejectPrincipal();
+            await signInManager.SignOutAsync();
+        }
+    };
 });
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider
+        .GetRequiredService<RoleManager<IdentityRole>>();
+    var userManager = scope.ServiceProvider
+        .GetRequiredService<UserManager<ApplicationUser>>();
+    var roleAssignmentService = scope.ServiceProvider
+        .GetRequiredService<RoleAssignmentService>();
+    var logger = scope.ServiceProvider
+        .GetRequiredService<ILoggerFactory>()
+        .CreateLogger("IdentitySeeder");
+
+    await IdentitySeeder.SeedRolesAsync(roleManager, logger);
+
+    if (app.Environment.IsDevelopment())
+    {
+        await IdentitySeeder.SeedDevelopmentAdminAsync(
+            app.Configuration,
+            userManager,
+            roleAssignmentService,
+            logger);
+    }
+}
 
 // HTTP pipeline
 if (!app.Environment.IsDevelopment())
@@ -65,3 +136,5 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
+
+public partial class Program;

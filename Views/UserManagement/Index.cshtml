@@ -1,0 +1,123 @@
+@model HelpDesk.ViewModels.Admin.UserManagementViewModel
+
+@{
+    ViewData["Title"] = "User management";
+}
+
+<div class="resolveit-page-header">
+    <div>
+        <h1 class="resolveit-page-title">User management</h1>
+        <p class="resolveit-page-subtitle">
+            Review account status and activate or deactivate users.
+        </p>
+    </div>
+</div>
+
+@if (TempData["Success"] is string successMessage)
+{
+    <div class="alert alert-success resolveit-alert" role="alert">@successMessage</div>
+}
+@if (TempData["Error"] is string errorMessage)
+{
+    <div class="alert alert-danger resolveit-alert" role="alert">@errorMessage</div>
+}
+
+<div class="resolveit-card resolveit-filter-card">
+    <div class="row g-3">
+        <div class="col-12 col-lg-8">
+            <label for="UserSearch" class="form-label">Search users</label>
+            <div class="resolveit-search-control">
+                <span class="resolveit-search-icon">
+                    @await Html.PartialAsync("_Icon", "search")
+                </span>
+                <input id="UserSearch"
+                       type="search"
+                       class="form-control resolveit-form-control"
+                       placeholder="Search by name or email"
+                       data-table-search="userTable" />
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <label for="UserStatusFilter" class="form-label">Status</label>
+            <select id="UserStatusFilter"
+                    class="form-select resolveit-form-select"
+                    data-table-filter="userTable">
+                <option value="">All statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<div class="resolveit-card">
+    @if (Model.Users.Count == 0)
+    {
+        var noUsers = new HelpDesk.ViewModels.Shared.EmptyStateViewModel
+        {
+            Title = "No users",
+            Message = "User accounts will appear here.",
+            Icon = "users"
+        };
+        @await Html.PartialAsync("_EmptyState", noUsers)
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table id="userTable" class="table resolveit-table align-middle">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr data-table-row
+                            data-search="@($"{user.FullName} {user.Email}".ToLowerInvariant())"
+                            data-status="@(user.IsActive ? "active" : "inactive")">
+                            <td>
+                                <div class="fw-semibold">@user.FullName</div>
+                                <div class="text-secondary small">@user.Email</div>
+                            </td>
+                            <td>
+                                <span class="resolveit-badge resolveit-badge-open">
+                                    @user.CurrentRole
+                                </span>
+                            </td>
+                            <td>
+                                <span class="resolveit-badge @(user.IsActive
+                                    ? "resolveit-badge-resolved"
+                                    : "resolveit-badge-closed")">
+                                    @(user.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <td>
+                                <form asp-controller="UserManagement"
+                                      asp-action="SetActive"
+                                      method="post"
+                                      onsubmit="return confirm('@(user.IsActive
+                                          ? "Deactivate"
+                                          : "Activate") this account?');">
+                                    <input type="hidden" name="UserId" value="@user.UserId" />
+                                    <input type="hidden"
+                                           name="IsActive"
+                                           value="@((!user.IsActive).ToString().ToLowerInvariant())" />
+                                    <button type="submit"
+                                            class="resolveit-btn @(user.IsActive
+                                                ? "resolveit-btn-danger"
+                                                : "resolveit-btn-success")">
+                                        @(user.IsActive ? "Deactivate" : "Activate")
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

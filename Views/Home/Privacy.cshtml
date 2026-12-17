@@ -1,6 +1,31 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@{
+    ViewData["Title"] = "Privacy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="resolveit-page-header">
+    <div>
+        <h1 class="resolveit-page-title">Privacy</h1>
+        <p class="resolveit-page-subtitle">
+            How ResolveIT handles account and support information.
+        </p>
+    </div>
+</div>
+
+<div class="resolveit-card p-4 p-lg-5">
+    <h2 class="h5">Account information</h2>
+    <p class="text-secondary">
+        ResolveIT uses your account information to authenticate you and show
+        role-appropriate tickets, notifications, and management data.
+    </p>
+    <h2 class="h5 mt-4">Support records</h2>
+    <p class="text-secondary">
+        Ticket details, comments, history, and attachments are available only
+        to users authorized for the related ticket.
+    </p>
+    <h2 class="h5 mt-4">Security</h2>
+    <p class="text-secondary mb-0">
+        Passwords are handled by ASP.NET Core Identity. Private attachments are
+        streamed through authorized controller actions and are not exposed in
+        the public static file area.
+    </p>
+</div>

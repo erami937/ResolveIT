@@ -15,4 +15,7 @@ public class Comment
     public int TicketId { get; set; }
 
     public Ticket Ticket { get; set; } = null!;
+
+    public ICollection<TicketAttachment> Attachments { get; set; } =
+        new List<TicketAttachment>();
 }

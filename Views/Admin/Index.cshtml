@@ -1,0 +1,285 @@
+@using HelpDesk.Models
+@model HelpDesk.ViewModels.Admin.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Administration";
+    var totalStatusTickets = Model.TicketsByStatus.Sum(item => item.Count);
+    var totalPriorityTickets = Model.TicketsByPriority.Sum(item => item.Count);
+    var noTickets = new HelpDesk.ViewModels.Shared.EmptyStateViewModel
+    {
+        Title = "No recent tickets",
+        Message = "New tickets will appear here.",
+        Icon = "ticket"
+    };
+    var noTechnicians = new HelpDesk.ViewModels.Shared.EmptyStateViewModel
+    {
+        Title = "No technicians",
+        Message = "Technician workload will appear here.",
+        Icon = "users"
+    };
+    var noActivity = new HelpDesk.ViewModels.Shared.EmptyStateViewModel
+    {
+        Title = "No activity",
+        Message = "Ticket history will appear here.",
+        Icon = "clock"
+    };
+}
+
+<div class="resolveit-page-header">
+    <div>
+        <h1 class="resolveit-page-title">Administration dashboard</h1>
+        <p class="resolveit-page-subtitle">
+            Monitor ticket operations, users, and technician workload.
+        </p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    @foreach (var stat in new[]
+    {
+        new HelpDesk.ViewModels.Shared.StatCardViewModel
+        {
+            Title = "Total tickets",
+            Value = Model.TotalTickets,
+            Icon = "ticket",
+            Color = "blue"
+        },
+        new HelpDesk.ViewModels.Shared.StatCardViewModel
+        {
+            Title = "Open tickets",
+            Value = Model.OpenTickets,
+            Icon = "clock",
+            Color = "warning"
+        },
+        new HelpDesk.ViewModels.Shared.StatCardViewModel
+        {
+            Title = "In progress",
+            Value = Model.InProgressTickets,
+            Icon = "chart",
+            Color = "blue"
+        },
+        new HelpDesk.ViewModels.Shared.StatCardViewModel
+        {
+            Title = "Resolved",
+            Value = Model.ResolvedTickets,
+            Icon = "check",
+            Color = "success"
+        },
+        new HelpDesk.ViewModels.Shared.StatCardViewModel
+        {
+            Title = "Employees",
+            Value = Model.TotalEmployees,
+            Icon = "users",
+            Color = "blue"
+        },
+        new HelpDesk.ViewModels.Shared.StatCardViewModel
+        {
+            Title = "Technicians",
+            Value = Model.TotalTechnicians,
+            Icon = "users",
+            Color = "warning"
+        },
+        new HelpDesk.ViewModels.Shared.StatCardViewModel
+        {
+            Title = "Active users",
+            Value = Model.ActiveUsers,
+            Icon = "check",
+            Color = "success"
+        },
+        new HelpDesk.ViewModels.Shared.StatCardViewModel
+        {
+            Title = "Inactive users",
+            Value = Model.InactiveUsers,
+            Icon = "profile",
+            Color = "danger"
+        }
+    })
+    {
+        <div class="col-12 col-sm-6 col-xl-3">
+            @await Html.PartialAsync("_StatCard", stat)
+        </div>
+    }
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-xl-6">
+        <div class="resolveit-card p-4 h-100">
+            <h2 class="h5 mb-3">Ticket status distribution</h2>
+            @foreach (var item in Model.TicketsByStatus)
+            {
+                var percentage = totalStatusTickets == 0
+                    ? 0
+                    : item.Count * 100 / totalStatusTickets;
+                <div class="resolveit-distribution-row">
+                    <div class="d-flex justify-content-between">
+                        <span>@item.Status</span>
+                        <strong>@item.Count</strong>
+                    </div>
+                    <div class="progress resolveit-progress" aria-label="@item.Status ticket count">
+                        <div class="progress-bar" style="width: @percentage%"></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-12 col-xl-6">
+        <div class="resolveit-card p-4 h-100">
+            <h2 class="h5 mb-3">Ticket priority distribution</h2>
+            @foreach (var item in Model.TicketsByPriority)
+            {
+                var percentage = totalPriorityTickets == 0
+                    ? 0
+                    : item.Count * 100 / totalPriorityTickets;
+                <div class="resolveit-distribution-row">
+                    <div class="d-flex justify-content-between">
+                        <span>@item.Priority</span>
+                        <strong>@item.Count</strong>
+                    </div>
+                    <div class="progress resolveit-progress" aria-label="@item.Priority ticket count">
+                        <div class="progress-bar" style="width: @percentage%"></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-xl-7">
+        <div class="resolveit-card h-100">
+            <div class="resolveit-card-header">
+                <h2 class="h5 mb-0">Recently created tickets</h2>
+                <a asp-controller="Ticket" asp-action="Index" class="text-decoration-none">
+                    View all
+                </a>
+            </div>
+            @if (Model.RecentTickets.Count == 0)
+            {
+                @await Html.PartialAsync("_EmptyState", noTickets)
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table resolveit-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Ticket</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ticket in Model.RecentTickets)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Ticket"
+                                           asp-action="Details"
+                                           asp-route-id="@ticket.Id"
+                                           class="fw-semibold">
+                                            @ticket.ReferenceNumber
+                                        </a>
+                                        <div class="text-secondary small">@ticket.Title</div>
+                                    </td>
+                                    <td>
+                                        @await Html.PartialAsync(
+                                            "/Views/Ticket/_PriorityBadge.cshtml",
+                                            ticket.Priority)
+                                    </td>
+                                    <td>
+                                        @await Html.PartialAsync(
+                                            "/Views/Ticket/_StatusBadge.cshtml",
+                                            ticket.Status)
+                                    </td>
+                                    <td>@ticket.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <div class="resolveit-card p-4 h-100">
+            <h2 class="h5 mb-3">Technician workload</h2>
+            @if (Model.TechnicianWorkloads.Count == 0)
+            {
+                @await Html.PartialAsync("_EmptyState", noTechnicians)
+            }
+            else
+            {
+                @foreach (var workload in Model.TechnicianWorkloads)
+                {
+                    <div class="resolveit-workload-row">
+                        <div>
+                            <strong>@workload.Name</strong>
+                            <div class="text-secondary small">
+                                @workload.AssignedTickets assigned
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <span class="resolveit-badge resolveit-badge-inprogress">
+                                @workload.InProgressTickets in progress
+                            </span>
+                            <span class="resolveit-badge resolveit-badge-resolved">
+                                @workload.ResolvedTickets resolved
+                            </span>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <div class="resolveit-card p-4">
+            <h2 class="h5 mb-3">Recent ticket activity</h2>
+            @if (Model.RecentActivity.Count == 0)
+            {
+                @await Html.PartialAsync("_EmptyState", noActivity)
+            }
+            else
+            {
+                @foreach (var activity in Model.RecentActivity)
+                {
+                    <div class="resolveit-activity-item">
+                        <div>
+                            <strong>@activity.Action</strong>
+                            <div class="text-secondary small">@activity.ActorName</div>
+                            <div class="text-secondary small">@activity.Details</div>
+                        </div>
+                        <div class="text-end">
+                            <a asp-controller="Ticket"
+                               asp-action="Details"
+                               asp-route-id="@activity.TicketId"
+                               class="text-decoration-none">
+                                @activity.TicketReferenceNumber
+                            </a>
+                            <div class="text-secondary small">
+                                @activity.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+    <div class="col-12 col-xl-5">
+        <div class="resolveit-card p-4">
+            <h2 class="h5 mb-3">Quick actions</h2>
+            <div class="d-grid gap-2">
+                <a asp-controller="Ticket" asp-action="Index"
+                   class="resolveit-btn resolveit-btn-primary">View all tickets</a>
+                <a asp-controller="UserManagement" asp-action="Index"
+                   class="resolveit-btn resolveit-btn-secondary">Manage users</a>
+                <a asp-controller="RoleManagement" asp-action="Index"
+                   class="resolveit-btn resolveit-btn-secondary">Manage roles</a>
+            </div>
+        </div>
+    </div>
+</div>

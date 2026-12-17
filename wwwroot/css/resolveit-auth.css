@@ -1,0 +1,167 @@
+.resolveit-auth-body {
+  background: #fff;
+  padding: 0;
+}
+
+.resolveit-auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+  min-height: 100vh;
+}
+
+.resolveit-auth-brand {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(96, 165, 250, 0.22), transparent 36%),
+    linear-gradient(145deg, #0f1f38, #142947);
+  color: #fff;
+  padding: 56px;
+}
+
+.resolveit-auth-brand-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: space-between;
+  max-width: 660px;
+}
+
+.resolveit-auth-logo {
+  align-items: center;
+  color: #fff;
+  display: flex;
+  font-size: 1.35rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.resolveit-auth-eyebrow {
+  color: #93c5fd;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.resolveit-auth-brand h1 {
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  margin: 18px 0 22px;
+}
+
+.resolveit-auth-brand p {
+  color: #cbd5e1;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  max-width: 570px;
+}
+
+.resolveit-auth-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.resolveit-auth-points span {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  color: #dbeafe;
+  padding: 8px 12px;
+}
+
+.resolveit-auth-form-area {
+  align-items: center;
+  background: #f8fafc;
+  display: flex;
+  justify-content: center;
+  padding: 48px;
+}
+
+.resolveit-auth-form-card {
+  max-width: 520px;
+  width: 100%;
+}
+
+.resolveit-auth-title {
+  font-size: clamp(1.8rem, 3vw, 2.35rem);
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+
+.resolveit-auth-subtitle {
+  color: #64748b;
+  margin-bottom: 28px;
+}
+
+.resolveit-auth-field {
+  margin-bottom: 18px;
+}
+
+.resolveit-auth-field .form-label {
+  font-weight: 650;
+}
+
+.resolveit-auth-field .form-control {
+  border-radius: 10px;
+  min-height: 48px;
+}
+
+.resolveit-auth-field .form-control:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.resolveit-password-wrap {
+  position: relative;
+}
+
+.resolveit-password-toggle {
+  background: transparent;
+  border: 0;
+  color: #64748b;
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.resolveit-auth-submit {
+  border-radius: 10px;
+  min-height: 48px;
+  width: 100%;
+}
+
+.resolveit-auth-footer {
+  color: #64748b;
+  margin-top: 24px;
+  text-align: center;
+}
+
+@media (max-width: 991.98px) {
+  .resolveit-auth-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .resolveit-auth-brand {
+    padding: 34px;
+  }
+
+  .resolveit-auth-brand-content {
+    gap: 38px;
+  }
+
+  .resolveit-auth-brand h1 {
+    font-size: 2.4rem;
+  }
+
+  .resolveit-auth-points {
+    display: none;
+  }
+
+  .resolveit-auth-form-area {
+    padding: 34px 20px;
+  }
+}

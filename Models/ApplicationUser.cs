@@ -19,4 +19,13 @@ public class ApplicationUser : IdentityUser
     public ICollection<Ticket> AssignedTickets { get; set; } = new List<Ticket>();
 
     public ICollection<Comment> Comments { get; set; } = new List<Comment>();
+
+    public ICollection<TicketHistory> TicketHistories { get; set; } =
+        new List<TicketHistory>();
+
+    public ICollection<Notification> Notifications { get; set; } =
+        new List<Notification>();
+
+    public ICollection<TicketAttachment> TicketAttachments { get; set; } =
+        new List<TicketAttachment>();
 }

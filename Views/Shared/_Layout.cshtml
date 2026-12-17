@@ -1,50 +1,203 @@
-﻿<!DOCTYPE html>
+@using HelpDesk.Security
+@using HelpDesk.Services
+@inject NotificationService NotificationService
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var unreadNotificationCount = User.Identity?.IsAuthenticated == true
+        ? await NotificationService.GetUnreadCountAsync(User)
+        : 0;
+    var userName = User.Identity?.Name ?? "User";
+    var initials = string.Join(
+        "",
+        userName.Split('@', StringSplitOptions.RemoveEmptyEntries)[0]
+            .Split(
+                new[] { '.', ' ', '_', '-' },
+                StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(part => char.ToUpperInvariant(part[0])));
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - HelpDesk</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - ResolveIT</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/resolveit.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/HelpDesk.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">HelpDesk</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
+    <header class="resolveit-topbar navbar fixed-top">
+        <div class="container-fluid px-3 px-lg-4">
+            <button type="button"
+                    class="btn btn-link text-dark me-2"
+                    data-sidebar-toggle
+                    aria-label="Toggle sidebar">
+                @await Html.PartialAsync("_Icon", "menu")
+            </button>
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="resolveit-topbar-brand d-lg-none">
+                @await Html.PartialAsync("_Brand")
+            </a>
+            <div>
+                <div class="small text-secondary">ResolveIT workspace</div>
+                <div class="fw-semibold">@ViewData["Title"]</div>
+            </div>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Notification"
+                       asp-action="Index"
+                       class="btn btn-light position-relative"
+                       aria-label="Notifications">
+                        <partial name="_Icon" model='"bell"' />
+                        @if (unreadNotificationCount > 0)
+                        {
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                @unreadNotificationCount
+                            </span>
+                        }
+                    </a>
+                    <div class="dropdown">
+                        <button class="btn btn-light dropdown-toggle d-flex align-items-center gap-2"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                            <span class="resolveit-avatar">@initials</span>
+                            <span class="d-none d-md-inline">@userName</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a asp-controller="Profile" asp-action="Index" class="dropdown-item">
+                                    Profile
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="dropdown-item">Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login"
+                       class="resolveit-btn resolveit-btn-secondary">Login</a>
+                    <a asp-controller="Account" asp-action="Register"
+                       class="resolveit-btn resolveit-btn-primary">Register</a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <aside class="resolveit-sidebar" id="resolveitSidebar">
+        <a asp-controller="Home" asp-action="Index" class="resolveit-sidebar-brand">
+            @await Html.PartialAsync("_Brand")
+        </a>
+        <nav class="resolveit-sidebar-nav" aria-label="Primary navigation">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                @if (User.IsInRole(RoleNames.Admin))
+                {
+                    <div class="resolveit-sidebar-section">Administration</div>
+                    <a asp-controller="Admin" asp-action="Index"
+                       class="resolveit-sidebar-link @(controller == "Admin" ? "active" : null)">
+                        @await Html.PartialAsync("_Icon", "dashboard")
+                        <span class="resolveit-sidebar-label">Dashboard</span>
+                    </a>
+                    <a asp-controller="Ticket" asp-action="Index"
+                       class="resolveit-sidebar-link @(controller == "Ticket" ? "active" : null)">
+                        @await Html.PartialAsync("_Icon", "ticket")
+                        <span class="resolveit-sidebar-label">All tickets</span>
+                    </a>
+                    <a asp-controller="UserManagement" asp-action="Index"
+                       class="resolveit-sidebar-link @(controller == "UserManagement" ? "active" : null)">
+                        @await Html.PartialAsync("_Icon", "users")
+                        <span class="resolveit-sidebar-label">Users</span>
+                    </a>
+                    <a asp-controller="RoleManagement" asp-action="Index"
+                       class="resolveit-sidebar-link @(controller == "RoleManagement" ? "active" : null)">
+                        @await Html.PartialAsync("_Icon", "roles")
+                        <span class="resolveit-sidebar-label">Roles</span>
+                    </a>
+                }
+                @if (User.IsInRole(RoleNames.Technician))
+                {
+                    <div class="resolveit-sidebar-section">Technician</div>
+                    <a asp-controller="Technician" asp-action="Index"
+                       class="resolveit-sidebar-link @(controller == "Technician" ? "active" : null)">
+                        @await Html.PartialAsync("_Icon", "dashboard")
+                        <span class="resolveit-sidebar-label">Dashboard</span>
+                    </a>
+                    <a asp-controller="Ticket" asp-action="Index"
+                       class="resolveit-sidebar-link @(controller == "Ticket" ? "active" : null)">
+                        @await Html.PartialAsync("_Icon", "ticket")
+                        <span class="resolveit-sidebar-label">Assigned tickets</span>
+                    </a>
+                }
+                @if (User.IsInRole(RoleNames.Employee))
+                {
+                    <div class="resolveit-sidebar-section">Employee</div>
+                    <a asp-controller="Employee" asp-action="Index"
+                       class="resolveit-sidebar-link @(controller == "Employee" ? "active" : null)">
+                        @await Html.PartialAsync("_Icon", "dashboard")
+                        <span class="resolveit-sidebar-label">Dashboard</span>
+                    </a>
+                    <a asp-controller="Ticket" asp-action="Index"
+                       class="resolveit-sidebar-link @(controller == "Ticket" ? "active" : null)">
+                        @await Html.PartialAsync("_Icon", "ticket")
+                        <span class="resolveit-sidebar-label">My tickets</span>
+                    </a>
+                    <a asp-controller="Ticket" asp-action="Create"
+                       class="resolveit-sidebar-link @(controller == "Ticket" && ViewContext.RouteData.Values["action"]?.ToString() == "Create" ? "active" : null)">
+                        @await Html.PartialAsync("_Icon", "plus")
+                        <span class="resolveit-sidebar-label">Create ticket</span>
+                    </a>
+                }
+                <div class="resolveit-sidebar-section">Account</div>
+                <a asp-controller="Notification" asp-action="Index"
+                   class="resolveit-sidebar-link @(controller == "Notification" ? "active" : null)">
+                    @await Html.PartialAsync("_Icon", "bell")
+                    <span class="resolveit-sidebar-label">Notifications</span>
+                </a>
+                <a asp-controller="Profile" asp-action="Index"
+                   class="resolveit-sidebar-link @(controller == "Profile" ? "active" : null)">
+                    @await Html.PartialAsync("_Icon", "profile")
+                    <span class="resolveit-sidebar-label">Profile</span>
+                </a>
+            }
+        </nav>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="resolveit-sidebar-footer">
+                <div class="resolveit-user-mini">
+                    <span class="resolveit-avatar">@initials</span>
+                    <div class="resolveit-sidebar-footer-copy">
+                        <div class="fw-semibold text-truncate">@userName</div>
+                        <small class="text-secondary">Signed in</small>
+                    </div>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+        }
+    </aside>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - HelpDesk - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <button type="button"
+            class="resolveit-sidebar-backdrop"
+            data-sidebar-backdrop
+            aria-label="Close navigation"></button>
+
+    <main class="resolveit-main">
+        <div class="resolveit-content">
+            @RenderBody()
         </div>
-    </footer>
+    </main>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/resolveit.js"></script>
+    @RenderSection("Scripts", required: false)
 </body>
 </html>

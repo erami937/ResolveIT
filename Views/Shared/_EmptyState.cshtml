@@ -1,0 +1,9 @@
+@model HelpDesk.ViewModels.Shared.EmptyStateViewModel
+
+<div class="resolveit-empty-state">
+    <div class="resolveit-empty-icon">
+        <partial name="_Icon" model="Model.Icon" />
+    </div>
+    <h2 class="h5">@Model.Title</h2>
+    <p>@Model.Message</p>
+</div>

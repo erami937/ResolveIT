@@ -1,0 +1,64 @@
+@model HelpDesk.ViewModels.Account.LoginViewModel
+
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Sign in";
+}
+
+<div class="resolveit-auth-heading">
+    <p class="resolveit-auth-eyebrow">Welcome back</p>
+    <h1 class="resolveit-auth-title">Sign in to ResolveIT</h1>
+    <p class="resolveit-auth-subtitle">
+        Access your support workspace and continue where you left off.
+    </p>
+</div>
+
+<form asp-controller="Account" asp-action="Login" method="post">
+    <input asp-for="ReturnUrl" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="resolveit-auth-field">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email"
+               class="form-control"
+               autocomplete="email"
+               placeholder="you@example.com" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="resolveit-auth-field">
+        <label asp-for="Password" class="form-label"></label>
+        <div class="resolveit-password-wrap">
+            <input asp-for="Password"
+                   id="LoginPassword"
+                   class="form-control"
+                   autocomplete="current-password"
+                   placeholder="Enter your password" />
+            <button type="button"
+                    class="resolveit-password-toggle"
+                    data-password-toggle="LoginPassword"
+                    aria-label="Show password">
+                Show
+            </button>
+        </div>
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+    <div class="form-check mb-4">
+        <input asp-for="RememberMe" class="form-check-input" />
+        <label asp-for="RememberMe" class="form-check-label"></label>
+    </div>
+
+    <button type="submit" class="resolveit-btn resolveit-btn-primary resolveit-auth-submit">
+        Sign in
+    </button>
+</form>
+
+<p class="resolveit-auth-footer">
+    Need an account?
+    <a asp-controller="Account" asp-action="Register">Create one</a>
+</p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

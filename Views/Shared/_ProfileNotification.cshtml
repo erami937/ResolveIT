@@ -1,0 +1,55 @@
+@model HelpDesk.ViewModels.Notifications.NotificationItemViewModel
+
+@{
+    var iconName = Model.Type switch
+    {
+        "Assignment" => "user-check",
+        "Comment" => "message-circle",
+        "Status" => "refresh-cw",
+        "TicketUpdate" => "settings",
+        _ => "bell"
+    };
+}
+
+<div class="resolveit-profile-notification">
+    <div class="resolveit-notification-icon">
+        @await Html.PartialAsync("_Icon", iconName)
+    </div>
+    @if (Model.TicketId > 0)
+    {
+        <a asp-controller="Ticket"
+           asp-action="Details"
+           asp-route-id="@Model.TicketId"
+           class="resolveit-profile-notification-link">
+            <div class="resolveit-profile-notification-copy">
+                <div class="d-flex align-items-center gap-2">
+                    <strong>@Model.Title</strong>
+                    @if (!Model.IsRead)
+                    {
+                        <span class="resolveit-badge resolveit-badge-open">Unread</span>
+                    }
+                </div>
+                <p class="text-secondary mb-1">@Model.Message</p>
+                <small class="text-secondary">
+                    @Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                </small>
+            </div>
+        </a>
+    }
+    else
+    {
+        <div class="resolveit-profile-notification-copy">
+            <div class="d-flex align-items-center gap-2">
+                <strong>@Model.Title</strong>
+                @if (!Model.IsRead)
+                {
+                    <span class="resolveit-badge resolveit-badge-open">Unread</span>
+                }
+            </div>
+            <p class="text-secondary mb-1">@Model.Message</p>
+            <small class="text-secondary">
+                @Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+            </small>
+        </div>
+    }
+</div>

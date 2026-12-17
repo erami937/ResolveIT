@@ -4,6 +4,8 @@ public class Ticket
 {
     public int Id { get; set; }
 
+    public string ReferenceNumber { get; set; } = string.Empty;
+
     public string Title { get; set; } = string.Empty;
 
     public string Description { get; set; } = string.Empty;
@@ -14,7 +16,7 @@ public class Ticket
 
     public TicketPriority Priority { get; set; } = TicketPriority.Medium;
 
-    public TicketStatus Status { get; set; } = TicketStatus.New;
+    public TicketStatus Status { get; set; } = TicketStatus.Open;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
@@ -31,4 +33,13 @@ public class Ticket
     public ApplicationUser? Technician { get; set; }
 
     public ICollection<Comment> Comments { get; set; } = new List<Comment>();
+
+    public ICollection<TicketHistory> Histories { get; set; } =
+        new List<TicketHistory>();
+
+    public ICollection<Notification> Notifications { get; set; } =
+        new List<Notification>();
+
+    public ICollection<TicketAttachment> Attachments { get; set; } =
+        new List<TicketAttachment>();
 }

@@ -2,7 +2,7 @@ namespace HelpDesk.Models;
 
 public enum TicketStatus
 {
-    New,
+    Open,
     Pending,
     InProgress,
     Resolved,

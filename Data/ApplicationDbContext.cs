@@ -15,6 +15,12 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     public DbSet<Comment> Comments => Set<Comment>();
 
+    public DbSet<TicketHistory> TicketHistories => Set<TicketHistory>();
+
+    public DbSet<Notification> Notifications => Set<Notification>();
+
+    public DbSet<TicketAttachment> TicketAttachments => Set<TicketAttachment>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

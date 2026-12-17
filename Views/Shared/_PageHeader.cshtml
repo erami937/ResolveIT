@@ -1,0 +1,19 @@
+@model HelpDesk.ViewModels.Shared.PageHeaderViewModel
+
+<div class="resolveit-page-header">
+    <div>
+        <h1 class="resolveit-page-title">@Model.Title</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+        {
+            <p class="resolveit-page-subtitle">@Model.Subtitle</p>
+        }
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.ActionText))
+    {
+        <a asp-controller="@Model.ActionController"
+           asp-action="@Model.ActionName"
+           class="@Model.ActionCssClass">
+            @Model.ActionText
+        </a>
+    }
+</div>

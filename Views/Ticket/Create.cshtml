@@ -1,0 +1,139 @@
+@using HelpDesk.Models
+@model HelpDesk.ViewModels.Tickets.CreateTicketViewModel
+
+@{
+    ViewData["Title"] = "Create ticket";
+}
+
+<div class="resolveit-page-header">
+    <div>
+        <h1 class="resolveit-page-title">Create a support ticket</h1>
+        <p class="resolveit-page-subtitle">
+            Share the issue, choose its priority, and add supporting files.
+        </p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-9">
+        <div class="resolveit-card p-4 p-lg-5">
+            <form asp-controller="Ticket"
+                  asp-action="Create"
+                  method="post"
+                  enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger resolveit-alert"></div>
+
+                <div class="resolveit-form-section">
+                    <h2 class="h5">Ticket details</h2>
+                    <div class="resolveit-auth-field">
+                        <label asp-for="Input.Title" class="form-label"></label>
+                        <input asp-for="Input.Title"
+                               class="form-control resolveit-form-control"
+                               placeholder="A short summary of the issue" />
+                        <span asp-validation-for="Input.Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="resolveit-auth-field">
+                        <label asp-for="Input.Description" class="form-label"></label>
+                        <textarea asp-for="Input.Description"
+                                  class="form-control resolveit-form-control"
+                                  rows="8"
+                                  placeholder="Describe what happened, when it started, and any steps already tried."></textarea>
+                        <span asp-validation-for="Input.Description" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="resolveit-form-section">
+                    <h2 class="h5">Classification</h2>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="resolveit-auth-field">
+                                <label for="Input_CategoryId" class="form-label">Category</label>
+                                <select id="Input_CategoryId"
+                                        name="Input.CategoryId"
+                                        class="form-select resolveit-form-select">
+                                    <option value="">Select category</option>
+                                    @foreach (var category in Model.Categories)
+                                    {
+                                        <option value="@category.Id"
+                                                selected="@(Model.Input.CategoryId == category.Id ? "selected" : null)">
+                                            @category.Name
+                                        </option>
+                                    }
+                                </select>
+                                @Html.ValidationMessageFor(
+                                    model => model.Input.CategoryId,
+                                    null,
+                                    new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="resolveit-auth-field">
+                                <label for="Input_Priority" class="form-label">Priority</label>
+                                <select id="Input_Priority"
+                                        name="Input.Priority"
+                                        class="form-select resolveit-form-select">
+                                    <option value="">Select priority</option>
+                                    @foreach (var priority in Enum.GetValues<TicketPriority>())
+                                    {
+                                        <option value="@priority"
+                                                selected="@(Model.Input.Priority == priority ? "selected" : null)">
+                                            @priority
+                                        </option>
+                                    }
+                                </select>
+                                @Html.ValidationMessageFor(
+                                    model => model.Input.Priority,
+                                    null,
+                                    new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="resolveit-form-section">
+                    <h2 class="h5">Attachments</h2>
+                    <label for="Attachments"
+                           class="resolveit-dropzone"
+                           data-dropzone="ticketAttachments">
+                        <span class="resolveit-dropzone-icon">
+                            @await Html.PartialAsync("_Icon", "upload")
+                        </span>
+                        <strong>Select files</strong>
+                        <span>PDF, PNG, JPG, or JPEG. Maximum 5 MB per file and 5 files.</span>
+                    </label>
+                    <input id="Attachments"
+                           name="Attachments"
+                           type="file"
+                           class="visually-hidden"
+                           accept=".pdf,.png,.jpg,.jpeg"
+                           multiple
+                           data-file-input="ticketAttachments" />
+                    <div class="resolveit-file-output"
+                         data-file-output="ticketAttachments">
+                        No files selected
+                    </div>
+                    @Html.ValidationMessageFor(
+                        model => model.Attachments,
+                        null,
+                        new { @class = "text-danger" })
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="resolveit-btn resolveit-btn-primary">
+                        Create ticket
+                    </button>
+                    <a asp-controller="Ticket" asp-action="Index"
+                       class="resolveit-btn resolveit-btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

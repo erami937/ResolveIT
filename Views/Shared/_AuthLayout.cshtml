@@ -1,0 +1,45 @@
+@using HelpDesk.Security
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ResolveIT</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/resolveit.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/resolveit-auth.css" asp-append-version="true" />
+</head>
+<body class="resolveit-auth-body">
+    <main class="resolveit-auth-shell">
+        <section class="resolveit-auth-brand" aria-label="ResolveIT introduction">
+            <div class="resolveit-auth-brand-content">
+                <a asp-controller="Home" asp-action="Index" class="resolveit-auth-logo">
+                    @await Html.PartialAsync("_Brand")
+                </a>
+                <div>
+                    <p class="resolveit-auth-eyebrow">Smart support. Seamless resolution.</p>
+                    <h1>Support that keeps every request moving.</h1>
+                    <p>
+                        ResolveIT brings tickets, conversations, assignments, and
+                        notifications into one focused workspace.
+                    </p>
+                </div>
+                <div class="resolveit-auth-points">
+                    <span>Role-aware workspaces</span>
+                    <span>Secure ticket conversations</span>
+                    <span>Real-time status visibility</span>
+                </div>
+            </div>
+        </section>
+        <section class="resolveit-auth-form-area">
+            <div class="resolveit-auth-form-card">
+                @RenderBody()
+            </div>
+        </section>
+    </main>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/resolveit.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,197 @@
+@model HelpDesk.ViewModels.Tickets.EmployeeDashboardViewModel
+
+@{
+    ViewData["Title"] = "Employee dashboard";
+    var noTickets = new HelpDesk.ViewModels.Shared.EmptyStateViewModel
+    {
+        Title = "No tickets yet",
+        Message = "Create your first support request to get started.",
+        Icon = "ticket"
+    };
+    var noNotifications = new HelpDesk.ViewModels.Shared.EmptyStateViewModel
+    {
+        Title = "No notifications",
+        Message = "Ticket updates will appear here.",
+        Icon = "bell"
+    };
+    var noActivity = new HelpDesk.ViewModels.Shared.EmptyStateViewModel
+    {
+        Title = "No recent activity",
+        Message = "Ticket activity will appear here.",
+        Icon = "clock"
+    };
+}
+
+<div class="resolveit-page-header">
+    <div>
+        <h1 class="resolveit-page-title">Employee dashboard</h1>
+        <p class="resolveit-page-subtitle">
+            Track support requests, responses, and resolution progress.
+        </p>
+    </div>
+    <a asp-controller="Ticket" asp-action="Create"
+       class="resolveit-btn resolveit-btn-primary">
+        Create new ticket
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    @foreach (var stat in new[]
+    {
+        new HelpDesk.ViewModels.Shared.StatCardViewModel
+        {
+            Title = "My tickets",
+            Value = Model.TotalTickets,
+            Icon = "ticket",
+            Color = "blue"
+        },
+        new HelpDesk.ViewModels.Shared.StatCardViewModel
+        {
+            Title = "Open",
+            Value = Model.OpenTickets,
+            Icon = "clock",
+            Color = "warning"
+        },
+        new HelpDesk.ViewModels.Shared.StatCardViewModel
+        {
+            Title = "In progress",
+            Value = Model.InProgressTickets,
+            Icon = "chart",
+            Color = "blue"
+        },
+        new HelpDesk.ViewModels.Shared.StatCardViewModel
+        {
+            Title = "Resolved",
+            Value = Model.ResolvedTickets,
+            Icon = "check",
+            Color = "success"
+        }
+    })
+    {
+        <div class="col-12 col-sm-6 col-xl-3">
+            @await Html.PartialAsync("_StatCard", stat)
+        </div>
+    }
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-xl-8">
+        <div class="resolveit-card h-100">
+            <div class="resolveit-card-header">
+                <h2 class="h5 mb-0">Recent tickets</h2>
+                <a asp-controller="Ticket" asp-action="Index" class="text-decoration-none">
+                    View all
+                </a>
+            </div>
+            @if (Model.RecentTickets.Count == 0)
+            {
+                @await Html.PartialAsync("_EmptyState", noTickets)
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table resolveit-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Ticket</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ticket in Model.RecentTickets)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Ticket"
+                                           asp-action="Details"
+                                           asp-route-id="@ticket.Id"
+                                           class="fw-semibold">
+                                            @ticket.ReferenceNumber
+                                        </a>
+                                        <div class="text-secondary small">@ticket.Title</div>
+                                    </td>
+                                    <td>
+                                        @await Html.PartialAsync(
+                                            "/Views/Ticket/_PriorityBadge.cshtml",
+                                            ticket.Priority)
+                                    </td>
+                                    <td>
+                                        @await Html.PartialAsync(
+                                            "/Views/Ticket/_StatusBadge.cshtml",
+                                            ticket.Status)
+                                    </td>
+                                    <td>@ticket.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="resolveit-card p-4 h-100">
+            <h2 class="h5 mb-3">Recent notifications</h2>
+            @if (Model.RecentNotifications.Count == 0)
+            {
+                @await Html.PartialAsync("_EmptyState", noNotifications)
+            }
+            else
+            {
+                @foreach (var notification in Model.RecentNotifications)
+                {
+                    <a asp-controller="Ticket"
+                       asp-action="Details"
+                       asp-route-id="@notification.TicketId"
+                       class="resolveit-notification-item text-decoration-none">
+                        <div class="d-flex justify-content-between">
+                            <strong>@notification.Title</strong>
+                            @if (!notification.IsRead)
+                            {
+                                <span class="resolveit-badge resolveit-badge-open">Unread</span>
+                            }
+                        </div>
+                        <p class="text-secondary small mb-1">@notification.Message</p>
+                        <span class="text-secondary small">
+                            @notification.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                        </span>
+                    </a>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<div class="resolveit-card p-4">
+    <h2 class="h5 mb-3">Recent ticket activity</h2>
+    @if (Model.RecentActivity.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", noActivity)
+    }
+    else
+    {
+        @foreach (var activity in Model.RecentActivity)
+        {
+            <div class="resolveit-activity-item">
+                <div>
+                    <strong>@activity.Action</strong>
+                    <div class="text-secondary small">@activity.Details</div>
+                </div>
+                <div class="text-end">
+                    <a asp-controller="Ticket"
+                       asp-action="Details"
+                       asp-route-id="@activity.TicketId"
+                       class="text-decoration-none">
+                        @activity.TicketReferenceNumber
+                    </a>
+                    <div class="text-secondary small">
+                        @activity.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>

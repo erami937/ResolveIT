@@ -1,0 +1,105 @@
+@using HelpDesk.Security
+@model HelpDesk.ViewModels.Admin.RoleManagementViewModel
+
+@{
+    ViewData["Title"] = "Role management";
+}
+
+<div class="resolveit-page-header">
+    <div>
+        <h1 class="resolveit-page-title">Role management</h1>
+        <p class="resolveit-page-subtitle">
+            Assign supported HelpDesk roles to existing accounts.
+        </p>
+    </div>
+</div>
+
+@if (TempData["Success"] is string successMessage)
+{
+    <div class="alert alert-success resolveit-alert" role="alert">@successMessage</div>
+}
+@if (TempData["Error"] is string errorMessage)
+{
+    <div class="alert alert-danger resolveit-alert" role="alert">@errorMessage</div>
+}
+
+<div class="resolveit-card resolveit-filter-card">
+    <label for="RoleSearch" class="form-label">Search users</label>
+    <div class="resolveit-search-control">
+        <span class="resolveit-search-icon">
+            @await Html.PartialAsync("_Icon", "search")
+        </span>
+        <input id="RoleSearch"
+               type="search"
+               class="form-control resolveit-form-control"
+               placeholder="Search by name or email"
+               data-table-search="roleTable" />
+    </div>
+</div>
+
+<div class="resolveit-card">
+    @if (Model.Users.Count == 0)
+    {
+        var noUsers = new HelpDesk.ViewModels.Shared.EmptyStateViewModel
+        {
+            Title = "No users",
+            Message = "User accounts will appear here.",
+            Icon = "users"
+        };
+        @await Html.PartialAsync("_EmptyState", noUsers)
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table id="roleTable" class="table resolveit-table align-middle">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Current role</th>
+                        <th>Assign role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr data-table-row
+                            data-search="@($"{user.FullName} {user.Email}".ToLowerInvariant())">
+                            <td>
+                                <div class="fw-semibold">@user.FullName</div>
+                                <div class="text-secondary small">@user.Email</div>
+                            </td>
+                            <td>
+                                <span class="resolveit-badge resolveit-badge-open">
+                                    @user.CurrentRole
+                                </span>
+                            </td>
+                            <td>
+                                <form asp-controller="RoleManagement"
+                                      asp-action="AssignRole"
+                                      method="post"
+                                      class="d-flex flex-wrap gap-2">
+                                    <input type="hidden" name="UserId" value="@user.UserId" />
+                                    <select name="RoleName"
+                                            class="form-select resolveit-form-select"
+                                            aria-label="Role">
+                                        @foreach (var roleName in RoleNames.All)
+                                        {
+                                            <option value="@roleName"
+                                                    selected="@(roleName == user.CurrentRole)">
+                                                @roleName
+                                            </option>
+                                        }
+                                    </select>
+                                    <button type="submit"
+                                            class="resolveit-btn resolveit-btn-primary">
+                                        Assign
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

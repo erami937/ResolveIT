@@ -1,0 +1,15 @@
+@using HelpDesk.Models
+@model TicketPriority
+
+@{
+    var cssClass = Model switch
+    {
+        TicketPriority.Low => "resolveit-badge-low",
+        TicketPriority.Medium => "resolveit-badge-medium",
+        TicketPriority.High => "resolveit-badge-high",
+        TicketPriority.Critical => "resolveit-badge-critical",
+        _ => "resolveit-badge-closed"
+    };
+}
+
+<span class="resolveit-badge @cssClass">@Model</span>
