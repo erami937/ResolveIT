@@ -287,6 +287,7 @@ public class TicketController(
         var technicians = User.IsInRole(RoleNames.Admin)
             ? await GetActiveTechniciansAsync()
             : Array.Empty<TechnicianOptionViewModel>();
+        var suggestionState = await BuildSuggestionStateAsync(ticket);
 
         return View(new TicketDetailsViewModel
         {
@@ -358,8 +359,26 @@ public class TicketController(
                 ticket,
                 TicketAccessAction.UpdateStatus),
             CanManageAdminDetails = User.IsInRole(RoleNames.Admin),
-            CanAssignTechnician = User.IsInRole(RoleNames.Admin)
+            CanAssignTechnician = User.IsInRole(RoleNames.Admin),
+            CanRespondToSuggestions = suggestionState.CanRespond,
+            Suggestions = suggestionState.Suggestions
         });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = RoleNames.Employee)]
+    public Task<IActionResult> AcceptSuggestion(SuggestionDecisionInput input)
+    {
+        return DecideSuggestionAsync(input, accepted: true);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = RoleNames.Employee)]
+    public Task<IActionResult> DeclineSuggestion(SuggestionDecisionInput input)
+    {
+        return DecideSuggestionAsync(input, accepted: false);
     }
 
     [HttpPost]
@@ -652,6 +671,155 @@ public class TicketController(
 
         TempData["Success"] = $"Ticket assigned to {technician.Email}.";
         return RedirectToAction(nameof(Details), new { id = ticket.Id });
+    }
+
+    private async Task<IActionResult> DecideSuggestionAsync(
+        SuggestionDecisionInput input,
+        bool accepted)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest();
+        }
+
+        var userId = GetCurrentUserId();
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden);
+        }
+
+        var ticket = await dbContext.Tickets
+            .Include(item => item.Histories)
+            .SingleOrDefaultAsync(item => item.Id == input.TicketId);
+        if (ticket is null)
+        {
+            return NotFound();
+        }
+
+        if (!User.IsInRole(RoleNames.Employee) ||
+            !string.Equals(ticket.EmployeeId, userId, StringComparison.Ordinal))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden);
+        }
+
+        if (ticket.Status != TicketStatus.Open || HasSuggestionDecision(ticket))
+        {
+            TempData["Error"] = "This suggestion is no longer available.";
+            return RedirectToAction(nameof(Details), new { id = ticket.Id });
+        }
+
+        string details;
+        if (accepted)
+        {
+            var matches = await FindSimilarTicketsAsync(ticket);
+            var match = matches.SingleOrDefault(item =>
+                item.TicketId == input.SourceTicketId);
+            if (input.SourceTicketId <= 0 || match is null)
+            {
+                return BadRequest("Select a suggested resolved ticket.");
+            }
+
+            details =
+                $"Suggested solution from {match.ReferenceNumber} was recorded. " +
+                "The ticket stays open until a technician confirms it.";
+        }
+        else
+        {
+            details = "The employee continued with a technician. No previous solution was applied.";
+        }
+
+        ticket.UpdatedAt = DateTime.UtcNow;
+        dbContext.TicketHistories.Add(new TicketHistory
+        {
+            TicketId = ticket.Id,
+            UserId = userId,
+            Action = accepted
+                ? SuggestionActions.Accepted
+                : SuggestionActions.Declined,
+            Details = details
+        });
+        await dbContext.SaveChangesAsync();
+
+        TempData["Success"] = accepted
+            ? "The suggestion was saved. This ticket is still open."
+            : "The ticket will continue with a technician.";
+        return RedirectToAction(nameof(Details), new { id = ticket.Id });
+    }
+
+    private async Task<(
+        bool CanRespond,
+        IReadOnlyList<SimilarTicketSuggestionViewModel> Suggestions)>
+        BuildSuggestionStateAsync(Ticket ticket)
+    {
+        var userId = GetCurrentUserId();
+        var isOwner = User.IsInRole(RoleNames.Employee) &&
+            string.Equals(ticket.EmployeeId, userId, StringComparison.Ordinal);
+        var isAssignedTechnician =
+            User.IsInRole(RoleNames.Technician) &&
+            string.Equals(ticket.TechnicianId, userId, StringComparison.Ordinal);
+
+        var canRespond = isOwner &&
+            ticket.Status == TicketStatus.Open &&
+            !HasSuggestionDecision(ticket);
+
+        if (!isAssignedTechnician &&
+            (!isOwner || !canRespond))
+        {
+            return (false, Array.Empty<SimilarTicketSuggestionViewModel>());
+        }
+
+        var matches = await FindSimilarTicketsAsync(ticket);
+        var suggestions = matches
+            .Select(match => new SimilarTicketSuggestionViewModel
+            {
+                SourceTicketId = match.TicketId,
+                ReferenceNumber = match.ReferenceNumber,
+                Title = match.Title,
+                Score = match.Score,
+                SolutionLines = match.SolutionLines
+                    .Select(line => new SimilarSolutionLineViewModel
+                    {
+                        RoleLabel = line.RoleLabel,
+                        Content = line.Content,
+                        CreatedAt = line.CreatedAt
+                    })
+                    .ToList()
+            })
+            .ToList();
+
+        return (canRespond && suggestions.Count > 0, suggestions);
+    }
+
+    private async Task<IReadOnlyList<SimilarTicketMatch>> FindSimilarTicketsAsync(
+        Ticket ticket)
+    {
+        var candidates = await dbContext.Tickets
+            .AsNoTracking()
+            .Include(candidate => candidate.Comments)
+            .Where(candidate => candidate.Id != ticket.Id)
+            .Where(candidate => candidate.CategoryId == ticket.CategoryId)
+            .Where(candidate =>
+                candidate.Status == TicketStatus.Resolved ||
+                candidate.Status == TicketStatus.Closed)
+            .ToListAsync();
+
+        var technicians = await userManager.GetUsersInRoleAsync(RoleNames.Technician);
+        var technicianUserIds = technicians
+            .Select(technician => technician.Id)
+            .ToHashSet(StringComparer.Ordinal);
+
+        return SimilarTicketSearch.Find(
+            candidates,
+            ticket.Title,
+            ticket.Description,
+            technicianUserIds);
+    }
+
+    private static bool HasSuggestionDecision(Ticket ticket)
+    {
+        return ticket.Histories.Any(history =>
+            history.Action == SuggestionActions.Accepted ||
+            history.Action == SuggestionActions.Declined);
     }
 
     private string? GetCurrentUserId()

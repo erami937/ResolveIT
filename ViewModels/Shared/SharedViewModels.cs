@@ -1,20 +1,5 @@
 namespace HelpDesk.ViewModels.Shared;
 
-public sealed class PageHeaderViewModel
-{
-    public string Title { get; init; } = string.Empty;
-
-    public string? Subtitle { get; init; }
-
-    public string? ActionText { get; init; }
-
-    public string? ActionController { get; init; }
-
-    public string? ActionName { get; init; }
-
-    public string ActionCssClass { get; init; } = "resolveit-btn resolveit-btn-primary";
-}
-
 public sealed class StatCardViewModel
 {
     public string Title { get; init; } = string.Empty;

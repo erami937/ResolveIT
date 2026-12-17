@@ -196,6 +196,42 @@ public sealed class TicketDetailsViewModel
     public bool CanManageAdminDetails { get; init; }
 
     public bool CanAssignTechnician { get; init; }
+
+    public bool CanRespondToSuggestions { get; init; }
+
+    public IReadOnlyList<SimilarTicketSuggestionViewModel> Suggestions { get; init; } =
+        Array.Empty<SimilarTicketSuggestionViewModel>();
+}
+
+public sealed class SimilarTicketSuggestionViewModel
+{
+    public int SourceTicketId { get; init; }
+
+    public string ReferenceNumber { get; init; } = string.Empty;
+
+    public string Title { get; init; } = string.Empty;
+
+    public int Score { get; init; }
+
+    public IReadOnlyList<SimilarSolutionLineViewModel> SolutionLines { get; init; } =
+        Array.Empty<SimilarSolutionLineViewModel>();
+}
+
+public sealed class SimilarSolutionLineViewModel
+{
+    public string RoleLabel { get; init; } = string.Empty;
+
+    public string Content { get; init; } = string.Empty;
+
+    public DateTime CreatedAt { get; init; }
+}
+
+public sealed class SuggestionDecisionInput
+{
+    [Range(1, int.MaxValue)]
+    public int TicketId { get; set; }
+
+    public int SourceTicketId { get; set; }
 }
 
 public sealed class CommentItemViewModel

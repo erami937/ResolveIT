@@ -323,6 +323,20 @@ a {
   box-shadow: 0 8px 24px rgba(15, 31, 56, 0.05);
 }
 
+.resolveit-suggestion {
+  border: 1px solid var(--resolveit-border);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  padding: 16px;
+}
+
+.resolveit-suggestion-line {
+  background: #f8fafc;
+  border-radius: 10px;
+  margin-top: 10px;
+  padding: 12px;
+}
+
 .resolveit-card-header {
   align-items: center;
   border-bottom: 1px solid var(--resolveit-border);
